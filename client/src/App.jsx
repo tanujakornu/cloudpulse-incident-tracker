@@ -15,7 +15,7 @@ export default function App() {
   const [incidents, setIncidents] = useState([]);
   const [statusFilter, setStatusFilter] = useState('');
   const [severityFilter, setSeverityFilter] = useState('');
-  // TODO: Add keyword search filter (CodeZero Task 2: manage searchQuery state and filter incidents by title, service, or description)
+  const [searchQuery, setSearchQuery] = useState(''); // TODO: Add keyword search filter (CodeZero Task 2: manage searchQuery state and filter incidents by title, service, or description)
 
   const [apiStatus, setApiStatus] = useState('checking');
   const [isLoading, setIsLoading] = useState(true);
@@ -46,6 +46,7 @@ export default function App() {
         const data = await fetchIncidents({
           status: statusFilter,
           severity: severityFilter,
+          searchQuery,
         });
         setIncidents(data);
         setApiStatus('healthy');
@@ -59,7 +60,7 @@ export default function App() {
         setIsRefreshing(false);
       }
     },
-    [statusFilter, severityFilter]
+    [statusFilter, severityFilter, searchQuery]
   );
 
   useEffect(() => {
@@ -124,6 +125,7 @@ export default function App() {
   function handleClearFilters() {
     setStatusFilter('');
     setSeverityFilter('');
+    setSearchQuery('');
   }
 
   return (
@@ -143,6 +145,8 @@ export default function App() {
             incidents={incidents}
             statusFilter={statusFilter}
             severityFilter={severityFilter}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
             onStatusFilterChange={setStatusFilter}
             onSeverityFilterChange={setSeverityFilter}
             onClearFilters={handleClearFilters}

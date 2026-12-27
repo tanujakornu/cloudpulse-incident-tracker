@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { SEVERITY_OPTIONS, STATUS_OPTIONS } from '../constants/incident.js';
 import IncidentCard from './IncidentCard.jsx';
 
@@ -5,6 +6,8 @@ export default function IncidentList({
   incidents,
   statusFilter,
   severityFilter,
+  searchQuery,
+  onSearchChange,
   onStatusFilterChange,
   onSeverityFilterChange,
   onClearFilters,
@@ -16,7 +19,26 @@ export default function IncidentList({
   updatingId,
   deletingId,
 }) {
-  const hasFilters = Boolean(statusFilter || severityFilter);
+  const hasFilters = Boolean(statusFilter || severityFilter || searchQuery);
+
+  // Memoized case-insensitive keyword filter over title, service, and description.
+  const filteredIncidents = useMemo(() => {
+    const query = searchQuery.toLowerCase().trim();
+    if (!query) {
+      return incidents;
+    }
+    return incidents.filter((incident) => {
+      const haystack = [
+        incident.title,
+        incident.service,
+        incident.description,
+      ]
+        .map((value) => (value == null ? '' : String(value)))
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(query);
+    });
+  }, [incidents, searchQuery]);
 
   return (
     <section className="panel list-panel" aria-labelledby="active-incidents-heading">
@@ -24,7 +46,7 @@ export default function IncidentList({
         <div>
           <h2 id="active-incidents-heading" className="panel-title">
             Active Incidents
-            <span className="count-pill">{incidents.length}</span>
+            <span className="count-pill">{filteredIncidents.length}</span>
           </h2>
           <p className="panel-subtitle">
             Monitor, filter, and progress incidents from Open to Resolved.
@@ -32,7 +54,21 @@ export default function IncidentList({
         </div>
 
         <div className="filter-bar">
-          {/* TODO (CodeZero Task 2): Add keyword search input wired to searchQuery state */}
+          {/* Search bar: keyword search across title, service, description */}
+          <div className="search-input-group">
+            <input
+              type="text"
+              placeholder="Search incidents by title, service, or description..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="mono-input"
+            />
+            <button type="button" className="btn btn-primary" onClick={() => onSearchChange('')}>
+              Clear
+            </button>
+          </div>
+
+          {/* Status filter dropdown */}
           <div className="filter-control">
             <label htmlFor="status-filter" className="sr-only">
               Filter by status
@@ -51,6 +87,7 @@ export default function IncidentList({
             </select>
           </div>
 
+          {/* Severity filter dropdown */}
           <div className="filter-control">
             <label htmlFor="severity-filter" className="sr-only">
               Filter by severity
@@ -112,7 +149,7 @@ export default function IncidentList({
           <h3>{hasFilters ? 'No matching incidents' : 'All systems operational'}</h3>
           <p>
             {hasFilters
-              ? 'No incidents match your current filter selection. Try adjusting or clearing filters.'
+              ? `No incidents match your current ${searchQuery ? 'search and filter' : 'filter'} selection. Try adjusting or clearing filters.`
               : 'There are no logged incidents right now. Use the form on the left to report an issue.'}
           </p>
           {hasFilters && (
@@ -123,7 +160,7 @@ export default function IncidentList({
         </div>
       ) : (
         <div className="incident-list">
-          {incidents.map((incident) => (
+          {filteredIncidents.map((incident) => (
             <IncidentCard
               key={incident._id}
               incident={incident}

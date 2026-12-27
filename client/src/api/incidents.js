@@ -31,10 +31,17 @@ export async function fetchHealth() {
   return data;
 }
 
-export async function fetchIncidents({ status = '', severity = '' } = {}) {
+export async function fetchIncidents({ status = '', severity = '', searchQuery = '' } = {}) {
   const params = {};
   if (status) params.status = status;
   if (severity) params.severity = severity;
+  // Keyword search: match incident title, service, or description case-insensitively.
+  if (searchQuery.trim()) {
+    const q = searchQuery.toLowerCase();
+    params.title = q ? { term: 'title', operator: 'ilike', value: q } : undefined;
+    params.service = q ? { term: 'service', operator: 'ilike', value: q } : undefined;
+    params.description = q ? { term: 'description', operator: 'ilike', value: q } : undefined;
+  }
 
   const { data } = await apiClient.get('/incidents', { params });
   return data.data || [];

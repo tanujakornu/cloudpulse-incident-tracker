@@ -547,6 +547,21 @@ textarea {
   flex-wrap: wrap;
 }
 
+.search-input-group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 210px;
+  flex: 1 1 210px;
+}
+
+.search-input-group input.mono-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  font-size: 0.82rem;
+}
+
 .filter-control select {
   padding: 7px 10px;
   font-size: 0.82rem;
