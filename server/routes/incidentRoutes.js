@@ -1,6 +1,8 @@
 ﻿import express from 'express';
 import mongoose from 'mongoose';
-import Incident, { ALLOWED_SEVERITIES, ALLOWED_STATUSES } from '../models/Incident.js';
+import Incident from '../models/Incident.js';
+const ALLOWED_SEVERITIES = ['Low', 'Medium', 'High', 'Critical'];
+const ALLOWED_STATUSES = ['Open', 'Investigating', 'Resolved'];
 import { asyncHandler, createHttpError } from '../middleware/errorHandler.js';
 
 const router = express.Router();
@@ -128,3 +130,4 @@ router.delete(
 );
 
 export default router;
+
