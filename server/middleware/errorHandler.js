@@ -1,4 +1,26 @@
-// TODO (CodeZero Task 3): Extract an asyncHandler utility and standardize error response codes across routes.
+/**
+ * Wraps an async Express route handler so rejected promises are forwarded
+ * to `next` (and thus to the centralized errorHandler) instead of crashing
+ * the process. Eliminates the need for try/catch in every route handler.
+ */
+export function asyncHandler(fn) {
+  return (req, res, next) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+}
+
+/**
+ * Creates an Error object carrying an explicit HTTP status code and an
+ * optional error label, handled by the centralized errorHandler middleware.
+ */
+export function createHttpError(statusCode, message, errorLabel) {
+  const err = new Error(message);
+  err.statusCode = statusCode;
+  if (errorLabel) {
+    err.errorLabel = errorLabel;
+  }
+  return err;
+}
 
 /**
  * Middleware for unmatched API routes.
