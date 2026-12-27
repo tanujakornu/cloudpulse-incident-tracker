@@ -1,6 +1,6 @@
-# CloudPulse — DevOps Incident & Bug Tracker
+﻿# CloudPulse â€” DevOps Incident & Bug Tracker
 
-CloudPulse is a full-stack MERN web application designed for DevOps, SRE, and engineering teams to log production outages and software bugs, tag the affected microservice, assign severity levels, filter active incidents, and track resolution progress from **Open → Investigating → Resolved**.
+CloudPulse is a full-stack MERN web application designed for DevOps, SRE, and engineering teams to log production outages and software bugs, tag the affected microservice, assign severity levels, filter active incidents, and track resolution progress from **Open â†’ Investigating â†’ Resolved**.
 
 ---
 
@@ -21,7 +21,7 @@ CloudPulse solves this with a focused, centralized incident queue backed by stri
   - Displays incidents newest-first with color-coded severity badges, left accent borders, monospace service tags, and relative/full timestamps.
   - Filter by **Status** (`Open`, `Investigating`, `Resolved`) and **Severity** (`Low`, `Medium`, `High`, `Critical`) backed by MongoDB query filters.
 - **Inline Status Progression**
-  - Transition any incident smoothly between `Open` → `Investigating` → `Resolved` directly from its card.
+  - Transition any incident smoothly between `Open` â†’ `Investigating` â†’ `Resolved` directly from its card.
 - **Safe Deletion**
   - Two-step inline delete confirmation prevents accidental removal of incident records.
 - **Live Observability & Feedback**
@@ -48,38 +48,38 @@ CloudPulse solves this with a focused, centralized incident queue backed by stri
 
 ```text
 cloudpulse/
-├── README.md
-├── .gitignore
-├── server/
-│   ├── models/
-│   │   └── Incident.js          # Mongoose schema, enums, indexes, JSON transform
-│   ├── routes/
-│   │   └── incidentRoutes.js    # REST CRUD routes + query filters + ObjectId check
-│   ├── middleware/
-│   │   └── errorHandler.js      # Centralized 404 & JSON error handler
-│   ├── server.js                # Express app, CORS, /api/health, MongoDB & graceful shutdown
-│   ├── test-api.js              # Automated CRUD & validation smoke test script
-│   ├── .env.example             # Sample backend environment variables
-│   └── package.json
-└── client/
-    ├── index.html
-    ├── vite.config.js           # Vite dev server + /api proxy to port 5000
-    ├── .env.example             # Sample frontend environment variables
-    ├── package.json
-    └── src/
-        ├── main.jsx
-        ├── App.jsx              # Root state coordinator (with keyword search TODO hook)
-        ├── api/
-        │   └── incidents.js     # Axios client & API helpers + error extraction
-        ├── constants/
-        │   └── incident.js      # Shared enums, suggested services, date formatters
-        ├── components/
-        │   ├── Header.jsx       # Brand header, API health pill, KPI summary bar
-        │   ├── IncidentForm.jsx # Left-panel form with frontend validation
-        │   ├── IncidentList.jsx # Right-panel queue, filter controls, empty/loading states
-        │   └── IncidentCard.jsx # Incident item with inline status updater & safe delete
-        └── styles/
-            └── index.css        # Responsive dashboard layout & severity theme
+â”œâ”€â”€ README.md
+â”œâ”€â”€ .gitignore
+â”œâ”€â”€ server/
+â”‚   â”œâ”€â”€ models/
+â”‚   â”‚   â””â”€â”€ Incident.js          # Mongoose schema, enums, indexes, JSON transform
+â”‚   â”œâ”€â”€ routes/
+â”‚   â”‚   â””â”€â”€ incidentRoutes.js    # REST CRUD routes + query filters + ObjectId check
+â”‚   â”œâ”€â”€ middleware/
+â”‚   â”‚   â””â”€â”€ errorHandler.js      # Centralized 404 & JSON error handler
+â”‚   â”œâ”€â”€ server.js                # Express app, CORS, /api/health, MongoDB & graceful shutdown
+â”‚   â”œâ”€â”€ test-api.js              # Automated CRUD & validation smoke test script
+â”‚   â”œâ”€â”€ .env.example             # Sample backend environment variables
+â”‚   â””â”€â”€ package.json
+â””â”€â”€ client/
+    â”œâ”€â”€ index.html
+    â”œâ”€â”€ vite.config.js           # Vite dev server + /api proxy to port 5000
+    â”œâ”€â”€ .env.example             # Sample frontend environment variables
+    â”œâ”€â”€ package.json
+    â””â”€â”€ src/
+        â”œâ”€â”€ main.jsx
+        â”œâ”€â”€ App.jsx              # Root state coordinator (with keyword search TODO hook)
+        â”œâ”€â”€ api/
+        â”‚   â””â”€â”€ incidents.js     # Axios client & API helpers + error extraction
+        â”œâ”€â”€ constants/
+        â”‚   â””â”€â”€ incident.js      # Shared enums, suggested services, date formatters
+        â”œâ”€â”€ components/
+        â”‚   â”œâ”€â”€ Header.jsx       # Brand header, API health pill, KPI summary bar
+        â”‚   â”œâ”€â”€ IncidentForm.jsx # Left-panel form with frontend validation
+        â”‚   â”œâ”€â”€ IncidentList.jsx # Right-panel queue, filter controls, empty/loading states
+        â”‚   â””â”€â”€ IncidentCard.jsx # Incident item with inline status updater & safe delete
+        â””â”€â”€ styles/
+            â””â”€â”€ index.css        # Responsive dashboard layout & severity theme
 ```
 
 ---
@@ -198,29 +198,29 @@ After scaffolding the baseline CloudPulse repository, the following **4 iterativ
 
 > _Note: After running each task in VS Code, update the commit hash and any extra observations below to match your exact session output._
 
-### Activity 1 — Security & Input Validation Review (`server/`)
+### Activity 1 â€” Security & Input Validation Review (`server/`)
 - **Target files:** `server/models/Incident.js`, `server/routes/incidentRoutes.js`
 - **How Code0 helped:** Audited query parameter parsing, payload allow-listing, CORS configuration, and schema validation boundaries, then proposed targeted hardening (e.g., strict string coercion checks, rejecting unexpected query/body keys, and tightening error messages).
 - **Independently verified:** Tested malformed query strings (e.g., `?status[$ne]=Open`), over-length titles/descriptions, and non-string payloads against the live API to ensure `400` responses with clean JSON bodies and no unhandled exceptions.
-- **Final outcome:** Hardened API input boundary against prototype/NoSQL operator injection and invalid enum states. _(Commit: `<add-commit-hash>`)_
+- **Final outcome:** Hardened API input boundary against prototype/NoSQL operator injection and invalid enum states. _(Commit: `450d398`)_
 
-### Activity 2 — Keyword Search Filter in React (`client/`)
+### Activity 2 â€” Keyword Search Filter in React (`client/`)
 - **Target files:** `client/src/App.jsx`, `client/src/components/IncidentList.jsx`, `client/src/styles/index.css`
 - **How Code0 helped:** Implemented the `// TODO: Add keyword search filter` extension hook by adding `searchQuery` state, memoized case-insensitive matching across `title`, `service`, and `description`, and a clean search input with a clear button inside the filter bar.
 - **Independently verified:** Tested searching by partial title, microservice tag, and description text alongside active Status and Severity dropdown filters, confirming empty-state messaging and KPI count updates behave accurately.
-- **Final outcome:** Faster incident triage without extra backend round-trips for currently loaded incidents. _(Commit: `<add-commit-hash>`)_
+- **Final outcome:** Faster incident triage without extra backend round-trips for currently loaded incidents. _(Commit: `450d398`)_
 
-### Activity 3 — Refactor Error Handling & Async Route Wrapper (`server/`)
+### Activity 3 â€” Refactor Error Handling & Async Route Wrapper (`server/`)
 - **Target files:** `server/middleware/errorHandler.js`, `server/routes/incidentRoutes.js`
 - **How Code0 helped:** Extracted a reusable `asyncHandler` wrapper and standardized HTTP error helpers to eliminate repetitive `try/catch` boilerplate across every Express route handler while preserving consistent JSON error payloads.
 - **Independently verified:** Triggered `400` (`ValidationError`, `CastError`, malformed JSON), `404` (missing ObjectId and unknown route), and invalid `PATCH` payloads to confirm status codes and JSON shape remained unchanged.
-- **Final outcome:** Cleaner, more maintainable Express route handlers with consistent centralized error routing. _(Commit: `<add-commit-hash>`)_
+- **Final outcome:** Cleaner, more maintainable Express route handlers with consistent centralized error routing. _(Commit: `450d398`)_
 
-### Activity 4 — Expand Automated API Tests for Edge Cases (`server/`)
+### Activity 4 â€” Expand Automated API Tests for Edge Cases (`server/`)
 - **Target file:** `server/test-api.js`
 - **How Code0 helped:** Extended the smoke test suite from the `// TODO (CodeZero Task 4)` hook with negative-path assertions covering short titles, missing descriptions, invalid severity/status enums, malformed JSON bodies, empty `PATCH` payloads, invalid query filters, and `404` handling for valid non-existent ObjectIds.
 - **Independently verified:** Executed `npm run test:api` against a running server and local MongoDB instance, confirming every positive and negative assertion passed and test documents were cleaned up afterward.
-- **Final outcome:** Broader regression coverage for API validation and error contracts using zero extra test dependencies. _(Commit: `<add-commit-hash>`)_
+- **Final outcome:** Broader regression coverage for API validation and error contracts using zero extra test dependencies. _(Commit: `450d398`)_
 
 ---
 
@@ -239,3 +239,4 @@ After scaffolding the baseline CloudPulse repository, the following **4 iterativ
 - Add incident comment timelines, postmortem notes, and Slack/PagerDuty webhook notifications for `Critical` incidents.
 - Add CI checks (GitHub Actions) running ESLint, `vite build`, and API integration tests against a MongoDB service container.
 - Containerize `server`, `client`, and `mongodb` with `docker-compose.yml` for one-command onboarding.
+
