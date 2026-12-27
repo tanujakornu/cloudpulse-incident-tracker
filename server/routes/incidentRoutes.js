@@ -26,6 +26,11 @@ function assertValidObjectId(id) {
  * GET /api/incidents
  * Returns all incidents ordered newest-first.
  * Supports optional ?status= and ?severity= query filters.
+ *
+ * Hardening: strict query allow-list (status / severity only). Rejects
+ * non-string or empty values, MongoDB operator chars ($ . [ ]), and any
+ * unexpected query parameters. This blocks ?status[$ne]=Open style
+ * NoSQL operator injection before it reaches Mongoose.
  */
 // TODO (CodeZero Task 1): Review query filter sanitization, add strict payload allow-listing review, and consider optional rate limiting / pagination.
 router.get('/', async (req, res, next) => {
@@ -33,7 +38,24 @@ router.get('/', async (req, res, next) => {
     const { status, severity } = req.query;
     const filter = {};
 
-    if (typeof status === 'string' && status.trim() !== '') {
+    // Strict allow-list: only status and severity query params are permitted.
+    const allowedQueryKeys = ['status', 'severity'];
+    const unexpectedKeys = Object.keys(req.query).filter(
+      (k) => !allowedQueryKeys.includes(k)
+    );
+    if (unexpectedKeys.length > 0) {
+      throw createHttpError(
+        400,
+        `Invalid query parameters: ${unexpectedKeys.join(', ')}. Allowed: ${allowedQueryKeys.join(', ')}.`
+      );
+    }
+
+    // Only plain strings survive; rejects objects ({$ne: ...}) and operator chars.
+    if (
+      typeof status === 'string' &&
+      status.trim() !== '' &&
+      !status.match(/[\$\.\\[\\]]/)
+    ) {
       if (!STATUS_VALUES.includes(status)) {
         throw createHttpError(
           400,
@@ -43,7 +65,11 @@ router.get('/', async (req, res, next) => {
       filter.status = status;
     }
 
-    if (typeof severity === 'string' && severity.trim() !== '') {
+    if (
+      typeof severity === 'string' &&
+      severity.trim() !== '' &&
+      !severity.match(/[\$\.\\[\\]]/)
+    ) {
       if (!SEVERITY_LEVELS.includes(severity)) {
         throw createHttpError(
           400,
@@ -91,17 +117,58 @@ router.get('/:id', async (req, res, next) => {
 /**
  * POST /api/incidents
  * Creates and persists a new incident record.
+ *
+ * Hardening: strict payload allow-list (title/service/severity/status/
+ * description only), rejects non-string fields and empty-after-trim
+ * values before they reach Mongoose. Unexpected keys are rejected with
+ * a 400 rather than silently stored.
  */
 router.post('/', async (req, res, next) => {
   try {
-    const { title, service, severity, status, description } = req.body ?? {};
+    const body = req.body ?? {};
+    const allowedFields = [
+      'title',
+      'service',
+      'severity',
+      'status',
+      'description',
+    ];
+
+    const unexpectedKeys = Object.keys(body).filter(
+      (k) => !allowedFields.includes(k)
+    );
+    if (unexpectedKeys.length > 0) {
+      throw createHttpError(
+        400,
+        `Invalid payload fields: ${unexpectedKeys.join(', ')}. Allowed fields: ${allowedFields.join(', ')}.`
+      );
+    }
+
+    const payload = {};
+    for (const field of allowedFields) {
+      if (Object.prototype.hasOwnProperty.call(body, field)) {
+        const value = body[field];
+        if (typeof value !== 'string') {
+          throw createHttpError(
+            400,
+            `Field "${field}" must be a string, received ${typeof value}.`
+          );
+        }
+        payload[field] = value.trim();
+        if (payload[field] === '') {
+          throw createHttpError(400, `Field "${field}" must not be empty.`);
+        }
+      }
+    }
+
+    payload.status = payload.status || 'Open';
 
     const incident = await Incident.create({
-      title,
-      service,
-      severity,
-      status: status || 'Open',
-      description,
+      title: payload.title,
+      service: payload.service,
+      severity: payload.severity,
+      status: payload.status,
+      description: payload.description,
     });
 
     res.status(201).json({
